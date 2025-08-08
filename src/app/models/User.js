@@ -7,10 +7,14 @@ class User extends Model {
         name: Sequelize.STRING,
         email: Sequelize.STRING,
         password_hash: Sequelize.STRING,
-        provider: Sequelize.BOOLEAN,
+        admin: Sequelize.BOOLEAN, // Corrigido aqui
       },
       {
         sequelize,
+        tableName: 'users',
+        timestamps: true, // Ativa created_at e updated_at
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       },
     );
   }
