@@ -10,10 +10,28 @@ class User extends Model {
           primaryKey: true,
           allowNull: false,
         },
-        name: Sequelize.STRING,
-        email: Sequelize.STRING,
-        password_hash: Sequelize.STRING,
-        admin: Sequelize.BOOLEAN,
+        name: {
+          type: Sequelize.STRING,
+          allowNull: false,
+        },
+        email: {
+          type: Sequelize.STRING,
+          allowNull: false,
+          unique: true, // <- aqui, garante unicidade no banco
+          validate: {
+            isEmail: {
+              msg: 'Email inválido',
+            },
+          },
+        },
+        password_hash: {
+          type: Sequelize.STRING,
+          allowNull: false,
+        },
+        admin: {
+          type: Sequelize.BOOLEAN,
+          defaultValue: false,
+        },
       },
       {
         sequelize,
