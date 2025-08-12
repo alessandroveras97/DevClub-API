@@ -28,13 +28,14 @@ module.exports = {
         defaultValue: false,
       },
       created_at: {
-        // <- corrigido aqui
         type: Sequelize.DATE,
         allowNull: false,
+        defaultValue: Sequelize.NOW,
       },
       updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
+        defaultValue: Sequelize.NOW,
       },
     });
   },
