@@ -16,7 +16,7 @@ class UserController {
         email: Yup.string()
           .email('E-mail inválido')
           .required('O e-mail é obrigatório'),
-        password_hash: Yup.string()
+        password: Yup.string()
           .matches(/^\d+$/, 'A senha deve conter apenas números')
           .min(6, 'A senha deve ter pelo menos 6 caracteres')
           .required('A senha é obrigatória'),
@@ -26,11 +26,13 @@ class UserController {
       // Valida o corpo da requisição
       await schema.validate(req.body, { abortEarly: false });
 
-      const { name, email, password_hash, admin } = req.body;
+      const { name, email, password, admin } = req.body;
       // Verifica se o email já existe
       const userExists = await User.findOne({ where: { email } });
       if (userExists) {
-        return res.status(400).json({ error: 'Email já cadastrado' });
+        return res.status(400).json({
+          errors: [{ field: 'email', message: 'Email já cadastrado' }],
+        });
       }
 
       // Cria o usuário no banco
@@ -38,7 +40,7 @@ class UserController {
         id: v4(),
         name,
         email,
-        password_hash,
+        password, // campo virtual — o hook vai gerar o password_hash
         admin,
       });
 

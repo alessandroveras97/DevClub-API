@@ -1,8 +1,9 @@
 import Sequelize, { Model } from 'sequelize';
+import bcrypt from 'bcryptjs';
 
 class User extends Model {
   static init(sequelize) {
-    return super.init(
+    super.init(
       {
         id: {
           type: Sequelize.UUID,
@@ -14,14 +15,15 @@ class User extends Model {
           type: Sequelize.STRING,
           allowNull: false,
         },
+        password: {
+          type: Sequelize.VIRTUAL,
+        },
         email: {
           type: Sequelize.STRING,
           allowNull: false,
-          unique: true, // <- aqui, garante unicidade no banco
+          unique: true,
           validate: {
-            isEmail: {
-              msg: 'Email inválido',
-            },
+            isEmail: { msg: 'Email inválido' },
           },
         },
         password_hash: {
@@ -36,11 +38,20 @@ class User extends Model {
       {
         sequelize,
         tableName: 'users',
-        timestamps: true, // habilita created_at e updated_at
-        createdAt: 'created_at', // nome da coluna criada no banco
+        timestamps: true,
+        createdAt: 'created_at',
         updatedAt: 'updated_at',
       },
     );
+
+    // Hook para gerar hash antes de salvar
+    this.addHook('beforeSave', async (user) => {
+      if (user.password) {
+        user.password_hash = await bcrypt.hash(user.password, 8);
+      }
+    });
+
+    return this; // retorna a própria classe
   }
 }
 
