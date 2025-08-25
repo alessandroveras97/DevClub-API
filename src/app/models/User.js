@@ -13,22 +13,18 @@ class User extends Model {
         },
         name: {
           type: Sequelize.STRING,
-          allowNull: false,
         },
         password: {
-          type: Sequelize.VIRTUAL,
-        },
-        email: {
-          type: Sequelize.STRING,
-          allowNull: false,
-          unique: true,
-          validate: {
-            isEmail: { msg: 'Email inválido' },
-          },
+          type: Sequelize.VIRTUAL, // campo virtual, não salva no banco
         },
         password_hash: {
           type: Sequelize.STRING,
-          allowNull: false,
+        },
+        email: {
+          type: Sequelize.STRING,
+          validate: {
+            isEmail: { msg: 'Email inválido' },
+          },
         },
         admin: {
           type: Sequelize.BOOLEAN,
@@ -44,14 +40,14 @@ class User extends Model {
       },
     );
 
-    // Hook para gerar hash antes de salvar
+    // Hook para gerar hash antes de criar ou atualizar
     this.addHook('beforeSave', async (user) => {
       if (user.password) {
         user.password_hash = await bcrypt.hash(user.password, 8);
       }
     });
 
-    return this; // retorna a própria classe
+    return this;
   }
 }
 

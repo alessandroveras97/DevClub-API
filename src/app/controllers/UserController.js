@@ -5,7 +5,7 @@ import * as Yup from 'yup';
 class UserController {
   async store(req, res) {
     try {
-      // Define o esquema de validação
+      // Validação com Yup
       const schema = Yup.object().shape({
         name: Yup.string()
           .matches(
@@ -20,13 +20,13 @@ class UserController {
           .matches(/^\d+$/, 'A senha deve conter apenas números')
           .min(6, 'A senha deve ter pelo menos 6 caracteres')
           .required('A senha é obrigatória'),
-        admin: Yup.boolean(), // opcional
+        admin: Yup.boolean(),
       });
 
-      // Valida o corpo da requisição
       await schema.validate(req.body, { abortEarly: false });
 
       const { name, email, password, admin } = req.body;
+
       // Verifica se o email já existe
       const userExists = await User.findOne({ where: { email } });
       if (userExists) {
@@ -35,18 +35,17 @@ class UserController {
         });
       }
 
-      // Cria o usuário no banco
+      // Cria usuário (hook no model cria o hash)
       const user = await User.create({
         id: v4(),
         name,
         email,
-        password, // campo virtual — o hook vai gerar o password_hash
+        password,
         admin,
       });
 
-      // Agora pegando os dados do usuário criado
       const { id, name: userName, email: userEmail, admin: userAdmin } = user;
-      // Retorna apenas os campos desejados
+
       return res.status(201).json({
         id,
         name: userName,
@@ -55,13 +54,11 @@ class UserController {
       });
     } catch (error) {
       if (error.name === 'ValidationError') {
-        // Transformar os erros do Yup em {field, message}
         const yupErrors = error.inner.map((err) => ({
           field: err.path,
           message: err.message,
         }));
-        // Retorna todos os erros de validação do Yup
-        return res.status(400).json({ errors: error.errors });
+        return res.status(400).json({ errors: yupErrors });
       }
 
       console.error('Erro ao criar usuário:', error);
