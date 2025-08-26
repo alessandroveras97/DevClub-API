@@ -30,7 +30,7 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false,
       },
-      Updated_at: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
       },
