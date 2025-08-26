@@ -1,5 +1,7 @@
 import * as Yup from 'yup';
 import User from '../models/User.js';
+import jwt from 'jsonwebtoken';
+import { Token } from 'sucrase/dist/types/parser/tokenizer/index.js';
 
 class SessionController {
   async store(request, response) {
@@ -40,6 +42,9 @@ class SessionController {
       name: user.name,
       email,
       admin: user.admin,
+      Token: jwt.sign({ id: user.id }, process.env.APP_SECRET, {
+        expiresIn: '7d',
+      }),
     });
   }
 }
