@@ -1,8 +1,7 @@
 import * as Yup from 'yup';
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
-import { Token } from 'sucrase/dist/types/parser/tokenizer/index.js';
-
+import authConfig from '../../config/auth.js';
 class SessionController {
   async store(request, response) {
     const schema = Yup.object({
@@ -42,8 +41,8 @@ class SessionController {
       name: user.name,
       email,
       admin: user.admin,
-      Token: jwt.sign({ id: user.id }, process.env.APP_SECRET, {
-        expiresIn: '7d',
+      Token: jwt.sign({ id: user.id }, authConfig.secret, {
+        expiresIn: authConfig.expiresIn,
       }),
     });
   }

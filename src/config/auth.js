@@ -1,0 +1,5 @@
+export default {
+  secret:
+    'd555211654a2568d15b18eaad46876cbc91123865ff9639c72d3285e177234c207c7923b7a61821a010cf6a9c109ee05f29dcfa27529cbdd916fcdb68f59494d',
+  expiresIn: '7d',
+};
