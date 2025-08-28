@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import authConfin from '../config/auth';
+import authConfin from '../../config/auth.js';
 import { request } from 'express';
 
 function authMiddleware(req, res, next) {
