@@ -24,7 +24,9 @@ class OrderController {
 
     const { products } = req.body;
 
+    // pega só os ids enviados
     const productsIds = products.map((products) => products.id);
+    // busca os produtos no banco relacional
     const findProducts = await Product.findAll({
       where: {
         id: productsIds,
@@ -38,13 +40,28 @@ class OrderController {
       ],
     });
 
+    // formata os produtos para salvar no Mongo
+    //   const formattedProducts = findProducts.map((product) => {
+    //     const productIndex = products.findIndex((item) => item.id === product.id);
+    //
+    //    const newProduct = {
+    //      id: product.id,
+    //      name: product.name,
+    //      category: product.category.name,
+    //     price: product.price,
+    //    url: product.url,
+    //      quantity: products[productIndex].quantity,
+    //    };
+    //    return newProduct;
+    //  });
+
     const formattedProducts = findProducts.map((product) => {
       const productIndex = products.findIndex((item) => item.id === product.id);
 
       const newProduct = {
         id: product.id,
         name: product.name,
-        category: product.category?.name || null,
+        category: product.category ? product.category.name : 'Sem categoria',
         price: product.price,
         url: product.url,
         quantity: products[productIndex].quantity,
@@ -52,15 +69,19 @@ class OrderController {
       return newProduct;
     });
 
+    // cria o pedido
     const order = {
       user: {
         id: req.userId,
         name: req.userName,
       },
       products: formattedProducts,
+      status: 'Pedido realizado',
     };
 
-    return res.json(order);
+    const createdOrder = await Order.create(order);
+
+    return res.status(201).json(createdOrder);
   }
 }
 
