@@ -83,6 +83,33 @@ class OrderController {
 
     return res.status(201).json(createdOrder);
   }
+  async index(req, res) {
+    const orders = await Order.find();
+    return res.json(orders);
+  }
+
+  async update(req, resp) {
+    const schema = Yup.object({
+      status: Yup.string().required(),
+    });
+
+    try {
+      await schema.validate(req.body, { abortEarly: false });
+    } catch (err) {
+      return res.status(400).json({ error: err.errors });
+    }
+
+    const { id } = req.params;
+    const { status } = req.body;
+
+    try {
+      await Order.updateOne({ _id: id }, { status });
+    } catch (err) {
+      return resp.status(400).json({ error: err.message });
+    }
+
+    return resp.json({ message: 'Status updated sucessfully' });
+  }
 }
 
 export default new OrderController();
