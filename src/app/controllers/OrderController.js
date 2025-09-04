@@ -2,6 +2,7 @@ import * as Yup from 'yup';
 import Order from '../schemas/Order';
 import Product from '../models/Product';
 import Category from '../models/Category';
+import User from '../models/User';
 
 class OrderController {
   async store(req, res) {
@@ -61,7 +62,7 @@ class OrderController {
       const newProduct = {
         id: product.id,
         name: product.name,
-        category: product.category ? product.category.name : 'Sem categoria',
+        category: product.category.name,
         price: product.price,
         url: product.url,
         quantity: products[productIndex].quantity,
@@ -97,6 +98,11 @@ class OrderController {
       await schema.validate(req.body, { abortEarly: false });
     } catch (err) {
       return res.status(400).json({ error: err.errors });
+    }
+    const { admin: isAdmin } = await User.findByPk(req.userId);
+
+    if (isAdmin) {
+      return res.status(401).json();
     }
 
     const { id } = req.params;
