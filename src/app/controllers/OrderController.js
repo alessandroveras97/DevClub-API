@@ -101,7 +101,7 @@ class OrderController {
     }
     const { admin: isAdmin } = await User.findByPk(req.userId);
 
-    if (isAdmin) {
+    if (!isAdmin) {
       return res.status(401).json();
     }
 

@@ -1,6 +1,7 @@
 import * as Yup from 'yup';
 import Category from '../models/Category.js';
 import User from '../models/User.js';
+import { response } from 'express';
 
 class CategoryController {
   async store(req, res) {
@@ -16,7 +17,7 @@ class CategoryController {
 
     const { admin: isAdmin } = await User.findByPk(req.userId);
 
-    if (isAdmin) {
+    if (!isAdmin) {
       return res.status(401).json();
     }
 
@@ -39,7 +40,7 @@ class CategoryController {
     return res.status(201).json({ id, name });
   }
 
-  async upadte(req, res) {
+  async update(req, res) {
     const schema = Yup.object({
       name: Yup.string(),
     });
@@ -50,23 +51,52 @@ class CategoryController {
       return res.status(400).json({ error: err.errors });
     }
 
-    const { name } = req.body;
+    const { admin: isAdmin } = await User.findByPk(req.userId);
 
-    const categoryExists = await Category.findOne({
-      where: {
-        name,
-      },
-    });
-
-    if (categoryExists) {
-      return res.status(400).json({ error: 'Category already exists.' });
+    if (!isAdmin) {
+      return res.status(401).json();
     }
 
-    const { id } = await Category.create({
-      name,
-    });
+    const { id } = req.params;
+    const categoryExists = await Category.findByPk(id);
 
-    return res.status(201).json({ id, name });
+    if (!categoryExists) {
+      return res
+        .status(400)
+        .json({ error: 'Make sure your category ID is correct.' });
+    }
+
+    let path;
+    if (req.file) {
+      path = rrequest.file.filename;
+    }
+
+    const { name } = req.body;
+
+    if (name) {
+      const categoryNameExists = await Category.findOne({
+        where: {
+          name,
+        },
+      });
+
+      if (categoryNameExists && categoryNameExists.id != +id) {
+        return res.status(400).json({ error: 'Category already exists.' });
+      }
+    }
+    await Category.update(
+      {
+        name,
+        path,
+      },
+      {
+        where: {
+          id,
+        },
+      },
+    );
+
+    return res.status(200).json();
   }
 
   async index(req, res) {

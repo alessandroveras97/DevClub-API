@@ -8,6 +8,7 @@ class ProductController {
       name: Yup.string().required(),
       price: Yup.number().required(),
       category_id: Yup.number().required(),
+      offer: Yup.boolean(),
     });
 
     try {
@@ -17,22 +18,76 @@ class ProductController {
     }
     const { admin: isAdmin } = await User.findByPk(req.userId);
 
-    if (isAdmin) {
+    if (!isAdmin) {
       return res.status(401).json();
     }
 
     const path = req.file ? req.file.filename : null;
-    const { name, price, category_id } = req.body;
+    const { name, price, category_id, offer } = req.body;
 
     const product = await Product.create({
       name,
       price,
       category_id,
       path,
+      offer,
     });
 
     return res.status(201).json(product);
   }
+  async update(req, res) {
+    const schema = Yup.object({
+      name: Yup.string(),
+      price: Yup.number(),
+      category_id: Yup.number(),
+      offer: Yup.boolean(),
+    });
+
+    try {
+      await schema.validate(req.body, { abortEarly: false });
+    } catch (err) {
+      return res.status(400).json({ error: err.errors });
+    }
+    const { admin: isAdmin } = await User.findByPk(req.userId);
+
+    if (!isAdmin) {
+      return res.status(401).json();
+    }
+
+    const { id } = req.params;
+    const findProduct = await Product.findByPk(id);
+
+    if (!findProduct) {
+      return res
+        .status(400)
+        .json({ error: 'make sure your product ID is correct.' });
+    }
+
+    let path;
+    if (req.file) {
+      path = rrequest.file.filename;
+    }
+
+    const { name, price, category_id, offer } = req.body;
+
+    await Product.update(
+      {
+        name,
+        price,
+        category_id,
+        path,
+        offer,
+      },
+      {
+        where: {
+          id,
+        },
+      },
+    );
+
+    return res.status(200).json();
+  }
+
   async index(req, res) {
     const products = await Product.findAll({
       include: [
